@@ -84,3 +84,5 @@ export function cardScore(card, isTideCaptured = false) {
 
 // Determine if a suit is the bonus (Tide) suit for this deal
 export const isBonusSuit = (suit) => suit === SUITS.TIDE;
+// Re-exported for render/screens which import card presentation from cards.
+export { cardColor, cardGlyph, cardValueString } from './deck.js';

@@ -4,11 +4,20 @@
 
 import { SUITS, GAME, MOONWELL, isBonusSuit } from './config.js';
 import { initDeck, dealHands, drawBonusCard, cardColor, cardGlyph, cardValueString } from './deck.js';
-import { startNewDeal, nextTrick, endDeal, calculateScore, gameState } from './rules.js';
+import { nextTrick, calculateScore } from './rules.js';
 import { moonwell } from './moonwell.js';
-import { renderScreen, SCREENS } from './screens.js';
+import { renderScreen, SCREENS, setScreen } from './screens.js';
 import { initUI, onCardPlayed, onMoonwellWager } from './ui.js';
 import { getShotType, renderShotStart, renderShotPlay, renderShotWin, renderShotLoss } from './shots.js';
+import { showAIIntent } from './ai.js';
+
+// Mutable game state (module-local, distinct from rules.js phase constants)
+const gameState = {
+  screen: '', playerHand: [], aiHand: [], capturedByPlayer: [], capturedByAI: [],
+  playerScore: 0, aiScore: 0, tricksWonByPlayer: 0, tricksWonByAI: 0,
+  ledCard: null, tideSuit: null, dealNumber: 0, trickNumber: 0,
+};
+export { showAIIntent };
 
 // Canvas setup
 const canvas = document.getElementById('game');
@@ -44,10 +53,24 @@ function resizeCanvas() {
 // Show title screen
 function showTitleScreen() {
   gamePhase = 'title';
-  currentScreen = SCREENS.TITLE;
+  setScreen(SCREENS.TITLE);
   gameState.screen = SCREENS.TITLE;
   renderGame();
 }
+
+// Start game on canvas click or keydown when on title screen
+canvas.addEventListener('click', () => {
+  if (gamePhase === 'title') {
+    startNewGame();
+  }
+});
+
+window.addEventListener('keydown', (e) => {
+  if (gamePhase === 'title') {
+    e.preventDefault();
+    startNewGame();
+  }
+});
 
 // Start a new game
 function startNewGame() {
@@ -60,12 +83,21 @@ function startNewGame() {
 }
 
 // Start new deal
-function startNewDeal() {
+export function startNewDeal() {
   // Reset Moonwell for new deal
   moonwell.resetForDeal();
   
   // Deal cards
-  startNewDeal();
+  initDeck();
+  const dealt = dealHands();
+  gameState.playerHand = dealt.playerHand;
+  gameState.aiHand = dealt.aiHand;
+  gameState.capturedByPlayer = [];
+  gameState.capturedByAI = [];
+  gameState.trickNumber = 0;
+  gameState.ledCard = null;
+  const bonus = drawBonusCard();
+  gameState.tideSuit = bonus && bonus.suit ? bonus.suit : SUITS.TIDE;
   
   // Update UI status
   status.textContent = `Deal ${gameState.dealNumber}: Press 1-8 to play a card, M to Moonwell`;
@@ -74,19 +106,19 @@ function startNewDeal() {
 // Handle card play
 function handleCardPlay(cardIndex) {
   if (gamePhase !== 'playing') return;
-  
+
   onCardPlayed(cardIndex);
-  
+
   // Get the played card
   const playedCard = gameState.playerHand[cardIndex];
-  
+
   // Add to current trick
   gameState.inTrick.push(playedCard);
   gameState.playerHand.splice(cardIndex, 1);
-  
+
   // Check if must follow suit
   const ledSuit = gameState.inTrick[0]?.suit;
-  
+
   // AI's turn
   setTimeout(aiTurn, 500);
 }
@@ -232,33 +264,6 @@ function calculateTrickScore(trick) {
   return score;
 }
 
-// End deal and score
-function endDeal() {
-  // Calculate final scores for this deal
-  const playerScore = calculateScore(gameState.playerCaptured);
-  const aiScore = calculateScore(gameState.aiCaptured);
-  
-  gameState.playerScore += playerScore;
-  gameState.aiScore += aiScore;
-  gameState.tricksWonByPlayer += countTricksWon(gameState.playerCaptured);
-  gameState.tricksWonByAI += countTricksWon(gameState.aiCaptured);
-  
-  // Determine deal winner
-  const dealWinner = playerScore > aiScore ? 'player' : aiScore > playerScore ? 'ai' : 'tie';
-  
-  // Show deal end screen
-  showDealEndScreen(dealWinner, playerScore, aiScore);
-  
-  // Check if game is over (best of 3 deals)
-  dealsPlayed++;
-  if (dealsPlayed >= totalDeals || checkGameOver()) {
-    showGameOverScreen();
-  } else {
-    // Start next deal
-    setTimeout(startNewDeal, 2000);
-  }
-}
-
 // Count tricks won from captured cards (simplified)
 function countTricksWon(capturedCards) {
   // Each trick has 2 cards (one per player), so count roughly
@@ -275,7 +280,7 @@ function checkGameOver() {
 // Show deal end screen
 function showDealEndScreen(winner, playerScore, aiScore) {
   gamePhase = 'deal_end';
-  currentScreen = SCREENS.DEAL_END;
+  setScreen(SCREENS.DEAL_END);
   
   const winnerText = winner === 'player' 
     ? 'YOU WIN THE DEAL!' 
@@ -293,7 +298,7 @@ function showDealEndScreen(winner, playerScore, aiScore) {
 // Show game over screen
 function showGameOverScreen() {
   gamePhase = 'game_over';
-  currentScreen = SCREENS.GAME_OVER;
+  setScreen(SCREENS.GAME_OVER);
   
   // Determine overall winner
   const overallWinner = gameState.playerScore > gameState.aiScore ? 'player' : 'ai';
@@ -343,17 +348,6 @@ function aiMakeMoonwellWager() {
   }
 }
 
-// Show AI intent message
-function showAIIntent(messageKey) {
-  const msg = AI_INTENT_MESSAGES[messageKey];
-  if (msg) {
-    status.textContent = msg;
-    setTimeout(() => {
-      status.textContent = '';
-    }, 2000);
-  }
-}
-
 // Render the game
 function renderGame() {
   // Clear canvas
@@ -394,8 +388,6 @@ initUI(
   handleMoonwellWager
 );
 
-// Initialize Moonwell AI wager at start of game
-aiMakeMoonwellWager();
 
 // Start the game
 initGame();

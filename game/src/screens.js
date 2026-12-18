@@ -6,6 +6,7 @@ import { renderTable, renderHand, renderScore, renderMoonwell, renderGameOver } 
 import { dealHands, initDeck, drawBonusCard } from './deck.js';
 import { moonwell } from './moonwell.js';
 import { AI, showAIIntent } from './ai.js';
+import { startNewDeal } from './main.js';
 
 // Screen states
 export const SCREENS = {
@@ -17,7 +18,8 @@ export const SCREENS = {
 };
 
 // Current screen
-let currentScreen = SCREENS.TITLE;
+export let currentScreen = SCREENS.TITLE;
+export function setScreen(s) { currentScreen = s; }
 
 // Game state
 export let gameState = {
@@ -37,29 +39,6 @@ export let gameState = {
   moonwellStakedByAI: null
 };
 
-// Initialize a new deal
-export function startNewDeal() {
-  initDeck();
-  const hands = dealHands();
-  
-  gameState = {
-    ...gameState,
-    screen: SCREENS.PLAY,
-    playerHand: hands.playerHand,
-    aiHand: hands.aiHand,
-    remainingDeck: hands.remainingDeck,
-    ledSuit: null,
-    inTrick: [],
-    playerCaptured: [],
-    aCaptured: [],
-    tricksWonByPlayer: gameState.tricksWonByPlayer,
-    tricksWonByAI: gameState.tricksWonByAI,
-    dealNumber: gameState.dealNumber + 1,
-    moonwellActive: false,
-    moonwellStakedByPlayer: null,
-    moonwellStakedByAI: null
-  };
-}
 
 // Advance to next trick or end deal
 export function nextTrick() {

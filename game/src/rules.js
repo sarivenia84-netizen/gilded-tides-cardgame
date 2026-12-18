@@ -123,3 +123,8 @@ export function executeMoonwellWager(player, stakedCard) {
 export function resetMoonwellForDeal() {
   // Players reset their Moonwell wager flag for the new deal
 }
+export const calculateScore = calculatePlayerScore;
+
+export const gameState = STATE;
+
+export { nextTrick } from './screens.js';

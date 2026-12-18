@@ -12,7 +12,7 @@ export class MoonwellState {
     this.stakedByPlayer = null; // card staked by human player
     this.stakedByAI = null;     // card staked by AI player
     this.playerWagered = false; // whether human has wagered this deal
-    aiWagered = false;         // whether AI has wagered this deal
+    this.aiWagered = false;    // whether AI has wagered this deal
   }
 
   // Check if player can make a Moonwell wager
@@ -121,3 +121,5 @@ export class MoonwellState {
 
 // Single Moonwell wager in progress
 export let moonwell = new MoonwellState();
+// Re-exported for ui/screens which import the wager action from moonwell.
+export { executeMoonwellWager, resetMoonwellForDeal, canMakeMoonwellWager } from './rules.js';

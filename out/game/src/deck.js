@@ -70,3 +70,4 @@ export function cardColor(card) {
 export function cardGlyph(card) {
   return card.glyph;
 }
+export { createDeck, shuffleDeck } from './cards.js';

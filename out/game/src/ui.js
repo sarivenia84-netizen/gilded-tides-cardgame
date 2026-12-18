@@ -18,6 +18,51 @@ const KEY_MAP = {
   '8': 7,
 };
 
+// Card play handler
+export function onCardPlayed(cardIndex) {
+  // Validation: ensure game is in playing phase
+  if (gamePhase !== 'playing') return;
+
+  // Get the played card
+  const playedCard = gameState.playerHand[cardIndex];
+  if (!playedCard) return;
+
+  // Add to current trick
+  gameState.inTrick.push(playedCard);
+  gameState.playerHand.splice(cardIndex, 1);
+
+  // Check if must follow suit
+  const ledSuit = gameState.inTrick[0]?.suit;
+
+  // Update status
+  status.textContent = `Deal ${gameState.dealNumber}: AI is playing...`;
+
+  // AI's turn
+  setTimeout(aiTurn, 500);
+}
+
+// Moonwell wager handler
+export function onMoonwellWager() {
+  if (gamePhase !== 'deal') return;
+
+  // Human player wagers
+  const canWager = moonwell.canWager(gameState.playerHand);
+  if (canWager) {
+    // Player has Tide cards - stake the highest one
+    const tideCards = gameState.playerHand.filter(c => c.suit === SUITS.TIDE);
+    if (tideCards.length > 0) {
+      const highestTide = tideCards.sort((a, b) => b.value - a.value)[0];
+      const result = moonwell.makeWager(gameState.playerHand, highestTide.value);
+
+      if (result.valid) {
+        gameState.moonwellStakedByPlayer = result.stakedCard;
+        status.textContent = `You staked a Tide ${result.stakedCard.value} into the Moonwell!`;
+        renderGame();
+      }
+    }
+  }
+}
+
 // Initialize UI event listeners
 export function initUI(gameState, onCardPlayed, onMoonwellWager) {
   // Keyboard handling

@@ -17,7 +17,7 @@ export const SUIT_COLORS = {
 };
 
 // Suit glyphs (inline SVG shapes)
-export const SUIT GLYPHS = {
+export const SUIT_GLYPHS = {
   [SUITS.GALE]: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FFD700"><path d="M12 2c1.1 0 2 .9 2 2v4h12v14h-2v-4h-8v-4c0-1.1-.9-2-2-2zm0 10l5 5L7 12l-5 5 1.4 1.4L12 17l-6.1-1.4L7 12l5-5z"/></svg>',
   [SUITS.EMBER]: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#FF4500"><path d="M12 2L2 7l10 5 10-5-10-5zM2 7h20v2H2zm0 4h20v2H2zm0 4h20v2H2z"/></svg>',
   [SUITS.TIDE]: '<svg width="16" height="16" viewBox="0 0 24 24" fill="#1E90FF"><path d="M12 2C6.48 2 2 6.48 2 12v4h4v14H6v-6H4c-1.1 0-2 .9-2 2v4h16v-4H12v-14c0-5.52-4.48-10-10-10zm0-2c3.31 0 6 2.69 6 6s-2.69 6-6 6S6 11.31 6 8s2.69-6 6-6zM12 4h-2v6h2zm0 8h-2v4h2zm4-6h-2v10h2zm4 4h-2v6h2z"/></svg>',
@@ -48,3 +48,5 @@ export const RENDER = {
   CARD_HEIGHT: 96,
   CARD_MARGIN: 8,
 };
+// Re-exported for the modules that import card predicates from config.
+export { isBonusSuit } from './cards.js';

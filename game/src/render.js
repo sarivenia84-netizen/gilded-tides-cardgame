@@ -65,6 +65,22 @@ function renderSuitGlyph(context, svgString, x, y, width, height) {
   img.src = 'data:image/svg+xml;base64,' + btoa(svgString);
 }
 
+// Draw rounded rect background
+function drawRoundedRect(context, x, y, width, height, radius = 8, color) {
+  context.fillStyle = color;
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.fill();
+}
+
 // Render the table
 export function renderTable(context, width, height) {
   // Deep teal table background
