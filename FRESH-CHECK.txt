@@ -1,0 +1,4 @@
+FRESH-CHECK placeholder — to be filled at submission time by the parent:
+- fresh leaderboard/API pulls and rank verification
+- fresh quota check (can_submit, entries, fee)
+- bundle sha256 at submission
